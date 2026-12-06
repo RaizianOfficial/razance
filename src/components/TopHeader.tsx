@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Check } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Check, Smartphone } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import {
   formatMonthShort,
@@ -48,6 +48,31 @@ export function TopHeader({
   const [budgetInput, setBudgetInput] = useState(String(currentMonthBudget));
   const [savingBudget, setSavingBudget] = useState(false);
   const [budgetSaved, setBudgetSaved] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: string }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(
+        e as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: string }>;
+        }
+      );
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   const monthPickerRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -317,8 +342,19 @@ export function TopHeader({
                 </div>
               </form>
 
-              {/* Logout */}
-              <div className="pt-3 flex flex-col gap-3">
+              {/* Install PWA & Logout */}
+              <div className="pt-3 flex flex-col gap-2.5">
+                {installPrompt && (
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    className="w-full min-h-[42px] rounded-xl bg-[#0A0A0A] text-white text-xs font-semibold flex items-center justify-center gap-2 hover:bg-[#262626] transition-colors cursor-pointer"
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>Install App</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={onLogout}
