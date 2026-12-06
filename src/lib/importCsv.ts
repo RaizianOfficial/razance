@@ -270,6 +270,113 @@ export function parseLegacyCsvFile(csvText: string): CsvParseResult {
   return { transactions, months, skippedRows };
 }
 
+export function parseJsonBackupFile(jsonText: string): CsvParseResult {
+  const data = JSON.parse(jsonText) as {
+    months?: Array<{
+      monthKey?: string;
+      transactions?: Array<{
+        id?: string;
+        type?: string;
+        amount?: number;
+        category?: string;
+        paymentMode?: string;
+        note?: string;
+        date?: string;
+      }>;
+    }>;
+  };
+
+  if (!data || !Array.isArray(data.months)) {
+    throw new Error("Invalid RAZANCE JSON backup format.");
+  }
+
+  const transactions: ParsedCsvTransaction[] = [];
+  const monthMap = new Map<string, MonthImportBreakdown>();
+  let skippedRows = 0;
+
+  for (const monthBlock of data.months) {
+    const txs = Array.isArray(monthBlock.transactions)
+      ? monthBlock.transactions
+      : [];
+
+    for (let i = 0; i < txs.length; i++) {
+      const tx = txs[i];
+      const dateStr = typeof tx.date === "string" ? tx.date.slice(0, 10) : "";
+      const dateMatch = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(
+        dateStr
+      );
+      if (!dateMatch) {
+        skippedRows++;
+        continue;
+      }
+
+      const monthKey = `${dateMatch[1]}-${dateMatch[2]}`;
+      const type: TransactionType =
+        tx.type === "income" ? "income" : "expense";
+      const amount = typeof tx.amount === "number" ? tx.amount : Number(tx.amount);
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+        skippedRows++;
+        continue;
+      }
+
+      const category =
+        typeof tx.category === "string" && tx.category.trim()
+          ? tx.category.trim().slice(0, 50)
+          : "Other";
+      const paymentMode: PaymentMode =
+        tx.paymentMode === "Cash" ||
+        tx.paymentMode === "Card" ||
+        tx.paymentMode === "UPI"
+          ? tx.paymentMode
+          : "UPI";
+      const note =
+        typeof tx.note === "string" ? tx.note.trim().slice(0, 120) : "";
+
+      const date = new Date(
+        Number(dateMatch[1]),
+        Number(dateMatch[2]) - 1,
+        Number(dateMatch[3]),
+        12,
+        0,
+        0
+      );
+
+      const docId =
+        typeof tx.id === "string" && tx.id.trim()
+          ? tx.id.trim().replace(/\//g, "-").slice(0, 100)
+          : buildDeterministicDocId(dateStr, type, amount, note, i);
+
+      transactions.push({
+        docId,
+        monthKey,
+        type,
+        amount: Math.round(amount * 100) / 100,
+        category,
+        paymentMode,
+        note,
+        date,
+      });
+
+      const existing = monthMap.get(monthKey) || {
+        monthKey,
+        count: 0,
+        totalIncome: 0,
+        totalExpense: 0,
+      };
+      existing.count += 1;
+      if (type === "income") existing.totalIncome += amount;
+      else existing.totalExpense += amount;
+      monthMap.set(monthKey, existing);
+    }
+  }
+
+  const months = Array.from(monthMap.values()).sort((a, b) =>
+    a.monthKey.localeCompare(b.monthKey)
+  );
+
+  return { transactions, months, skippedRows };
+}
+
 export async function importCsvTransactionsToFirestore(
   uid: string,
   parsed: CsvParseResult,
