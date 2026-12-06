@@ -7,8 +7,32 @@ import {
 } from "@/components/LandingClient";
 
 export default function HomePage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "RAZANCE Tracker",
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web, Android, iOS",
+    description:
+      "Every rupee accounted for. Zero noise. Monthly isolated personal money & expense tracker in INR (₹) with CSV/JSON migration and real-time analytics.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Raizian.in",
+      url: "https://raizian.in",
+    },
+  };
+
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#000000] flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <LandingRedirectGuard />
 
       {/* Top Navbar */}

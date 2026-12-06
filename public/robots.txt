@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /dashboard
+Disallow: /dashboard/
+
+Sitemap: https://razance.raizian.in/sitemap.xml
