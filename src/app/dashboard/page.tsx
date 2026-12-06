@@ -15,6 +15,10 @@ import { LedgerTab } from "@/components/LedgerTab";
 import { BudgetsTab } from "@/components/BudgetsTab";
 import { QuickAddModal } from "@/components/QuickAddModal";
 import { ImportCsvModal } from "@/components/ImportCsvModal";
+import {
+  TransactionFeedbackOverlay,
+  type FeedbackPayload,
+} from "@/components/TransactionFeedbackOverlay";
 import type {
   DashboardTab,
   Transaction,
@@ -39,6 +43,7 @@ export default function DashboardPage() {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [initialTxType, setInitialTxType] = useState<TransactionType>("expense");
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackPayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -109,8 +114,9 @@ export default function DashboardPage() {
         await updateTransaction(editingId, input);
         showToast("Entry updated");
       } else {
+        // Trigger full-screen sensory confirmation immediately while optimistic update + Firestore write run
+        setFeedback({ type: input.type, amount: input.amount });
         await addTransaction(input);
-        showToast("Entry saved");
       }
       // If entry date belongs to a different month than currently viewed, switch to that month
       const entryMonth = getMonthKey(input.date);
@@ -287,6 +293,11 @@ export default function DashboardPage() {
             }`
           );
         }}
+      />
+
+      <TransactionFeedbackOverlay
+        feedback={feedback}
+        onComplete={() => setFeedback(null)}
       />
     </div>
   );

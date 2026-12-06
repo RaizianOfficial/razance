@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight, Database, LogOut, Check, Smartphone, Upload } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Database, LogOut, Check, Smartphone, Upload, Volume2, VolumeX } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+import { isSoundEnabled, setSoundEnabled } from "@/lib/soundEffects";
 import {
   formatMonthShort,
   getMonthKey,
@@ -51,6 +52,13 @@ export function TopHeader({
   const [budgetInput, setBudgetInput] = useState(String(currentMonthBudget));
   const [savingBudget, setSavingBudget] = useState(false);
   const [budgetSaved, setBudgetSaved] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  };
   const [installPrompt, setInstallPrompt] = useState<{
     prompt: () => Promise<void>;
     userChoice: Promise<{ outcome: string }>;
@@ -260,6 +268,7 @@ export function TopHeader({
             type="button"
             onClick={() => {
               setBudgetInput(String(currentMonthBudget));
+              setSoundOn(isSoundEnabled());
               setProfileOpen((prev) => !prev);
             }}
             aria-label="Open profile and budget settings"
@@ -369,6 +378,32 @@ export function TopHeader({
                     <span>Quick Import CSV</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  role="switch"
+                  aria-checked={soundOn}
+                  className="w-full min-h-[42px] px-3.5 rounded-xl border border-[#E5E5E5] bg-white text-[#0A0A0A] text-xs font-semibold flex items-center justify-between hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    {soundOn ? (
+                      <Volume2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <VolumeX className="w-3.5 h-3.5 text-[#737373]" />
+                    )}
+                    <span>Sound Effects</span>
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      soundOn
+                        ? "bg-[#0A0A0A] text-white"
+                        : "bg-[#F4F4F5] text-[#737373]"
+                    }`}
+                  >
+                    {soundOn ? "On" : "Off"}
+                  </span>
+                </button>
 
                 {installPrompt && (
                   <button

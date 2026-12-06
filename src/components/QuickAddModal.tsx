@@ -12,6 +12,7 @@ import {
   getDefaultDateInputForMonth,
   toDateInputValue,
 } from "@/lib/format";
+import { unlockAudioContext } from "@/lib/soundEffects";
 import type {
   PaymentMode,
   Transaction,
@@ -170,6 +171,7 @@ export function QuickAddModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    unlockAudioContext();
     const parsedAmount = parseFloat(amountStr);
     if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
       setError("Please enter a valid amount greater than ₹0.");
