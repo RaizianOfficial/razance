@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Check, Smartphone } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Check, Smartphone, Upload } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import {
   formatMonthShort,
@@ -17,6 +17,7 @@ interface TopHeaderProps {
   userProfile: UserProfile | null;
   currentMonthBudget: number;
   onSaveBudget: (amount: number) => Promise<void>;
+  onOpenImportCsv: () => void;
   onLogout: () => Promise<void>;
 }
 
@@ -41,6 +42,7 @@ export function TopHeader({
   userProfile,
   currentMonthBudget,
   onSaveBudget,
+  onOpenImportCsv,
   onLogout,
 }: TopHeaderProps) {
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
@@ -342,8 +344,20 @@ export function TopHeader({
                 </div>
               </form>
 
-              {/* Install PWA & Logout */}
-              <div className="pt-3 flex flex-col gap-2.5">
+              {/* Import CSV, Install PWA & Logout */}
+              <div className="pt-3 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    onOpenImportCsv();
+                  }}
+                  className="w-full min-h-[42px] rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] text-[#0A0A0A] text-xs font-semibold flex items-center justify-center gap-2 hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Import CSV</span>
+                </button>
+
                 {installPrompt && (
                   <button
                     type="button"

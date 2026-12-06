@@ -14,6 +14,7 @@ import { AnalyticsTab } from "@/components/AnalyticsTab";
 import { LedgerTab } from "@/components/LedgerTab";
 import { BudgetsTab } from "@/components/BudgetsTab";
 import { QuickAddModal } from "@/components/QuickAddModal";
+import { ImportCsvModal } from "@/components/ImportCsvModal";
 import type {
   DashboardTab,
   Transaction,
@@ -35,6 +36,7 @@ export default function DashboardPage() {
   const [monthKey, setMonthKey] = useState<string>(() => getMonthKey(new Date()));
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [initialTxType, setInitialTxType] = useState<TransactionType>("expense");
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -161,6 +163,7 @@ export default function DashboardPage() {
         userProfile={userProfile}
         currentMonthBudget={summary.budgetLimit}
         onSaveBudget={handleSaveBudget}
+        onOpenImportCsv={() => setImportModalOpen(true)}
         onLogout={handleLogout}
       />
 
@@ -203,6 +206,7 @@ export default function DashboardPage() {
             loading={txLoading}
             onEdit={handleEdit}
             onDelete={handleDeleteEntry}
+            onOpenImportCsv={() => setImportModalOpen(true)}
           />
         )}
 
@@ -268,6 +272,21 @@ export default function DashboardPage() {
           setEditingTx(null);
         }}
         onSave={handleSaveEntry}
+      />
+
+      <ImportCsvModal
+        key={importModalOpen ? "import-open" : "import-closed"}
+        open={importModalOpen}
+        uid={user.uid}
+        defaultMonthlyBudget={defaultBudget}
+        onClose={() => setImportModalOpen(false)}
+        onSuccess={(importedCount, monthCount) => {
+          showToast(
+            `Imported ${importedCount} transactions across ${monthCount} ${
+              monthCount === 1 ? "month" : "months"
+            }`
+          );
+        }}
       />
     </div>
   );

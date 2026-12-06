@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Download, Pencil, Search, Trash2 } from "lucide-react";
+import { Download, Pencil, Search, Trash2, Upload } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { exportTransactionsToCsv } from "@/lib/exportCsv";
 import {
@@ -17,6 +17,7 @@ interface LedgerTabProps {
   loading: boolean;
   onEdit: (tx: Transaction) => void;
   onDelete: (txId: string) => Promise<void>;
+  onOpenImportCsv: () => void;
 }
 
 const FILTER_OPTIONS: { id: LedgerFilter; label: string }[] = [
@@ -34,6 +35,7 @@ export function LedgerTab({
   loading,
   onEdit,
   onDelete,
+  onOpenImportCsv,
 }: LedgerTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<LedgerFilter>("all");
@@ -136,17 +138,29 @@ export function LedgerTab({
             })}
           </div>
 
-          {transactions.length > 0 && (
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => exportTransactionsToCsv(monthKey, filteredTransactions)}
-              title="Export filtered entries to CSV"
-              className="min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-[11px] font-semibold text-[#0A0A0A] hover:bg-[#F4F4F5] inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+              onClick={onOpenImportCsv}
+              title="Import legacy CSV"
+              className="min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-[11px] font-semibold text-[#0A0A0A] hover:bg-[#F4F4F5] inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <Download className="w-3 h-3" />
-              <span>CSV</span>
+              <Upload className="w-3 h-3" />
+              <span>Import</span>
             </button>
-          )}
+
+            {transactions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => exportTransactionsToCsv(monthKey, filteredTransactions)}
+                title="Export filtered entries to CSV"
+                className="min-h-[32px] px-2.5 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] text-[11px] font-semibold text-[#0A0A0A] hover:bg-[#F4F4F5] inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Download className="w-3 h-3" />
+                <span>CSV</span>
+              </button>
+            )}
+          </div>
         </div>
       </search>
 
