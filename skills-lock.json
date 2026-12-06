@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "apple-bento-grid": {
+      "commit": "399a3fa184cd77f481b5ab0ae54ddb3f72708ff7",
+      "computedHash": "ddc46d9aa4819e8e7581bc7acd41fbcd68954222e1dcffd62f6038068adbdd0f",
+      "installMode": "copy",
+      "skillPath": "SKILL.md",
+      "source": "hubeiqiao/apple-bento-grid",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

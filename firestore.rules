@@ -1,0 +1,171 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - name: string (required, 1..100 chars)
+    //   - email: string (required, empty or valid email <= 254 chars)
+    //   - photoURL: string (required, empty or http(s) URL <= 500 chars)
+    //   - defaultMonthlyBudget: number (required, > 0)
+    //   - customExpenseCategories: list (optional, <= 30 items)
+    //   - customIncomeCategories: list (optional, <= 30 items)
+    //
+    // Subcollection: users/{uid}/months
+    // Document ID: {monthKey} (must match YYYY-MM: ^[0-9]{4}-(0[1-9]|1[0-2])$)
+    // Fields:
+    //   - budgetLimit: number (required, > 0)
+    //   - totalIncome: number (required, >= 0)
+    //   - totalExpense: number (required, >= 0)
+    //   - categoryBudgets: map (optional, <= 50 entries)
+    //
+    // Subcollection: users/{uid}/months/{monthKey}/transactions
+    // Document ID: {txId}
+    // Fields:
+    //   - type: string (required, 'expense' | 'income')
+    //   - amount: number (required, > 0 and <= 100000000)
+    //   - category: string (required, 1..50 chars)
+    //   - paymentMode: string (required, 'UPI' | 'Cash' | 'Card')
+    //   - note: string (required, 0..120 chars)
+    //   - date: timestamp (required)
+    //   - createdAt: timestamp (required, immutable after creation)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the resource path
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds
+    function validStringLength(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Validate monthKey format (YYYY-MM)
+    function isValidMonthKey(monthKey) {
+      return monthKey is string &&
+        monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['name', 'email', 'photoURL', 'defaultMonthlyBudget']) &&
+        hasOnlyAllowedFields(['name', 'email', 'photoURL', 'defaultMonthlyBudget', 'customExpenseCategories', 'customIncomeCategories']) &&
+        validStringLength(data.name, 1, 100) &&
+        (data.email == '' || isValidEmail(data.email)) &&
+        (data.photoURL == '' || isValidUrl(data.photoURL)) &&
+        data.defaultMonthlyBudget is number &&
+        data.defaultMonthlyBudget > 0 &&
+        (!('customExpenseCategories' in data) || (data.customExpenseCategories is list && data.customExpenseCategories.size() <= 30)) &&
+        (!('customIncomeCategories' in data) || (data.customIncomeCategories is list && data.customIncomeCategories.size() <= 30));
+    }
+
+    function isValidMonth(data) {
+      return hasRequiredFields(['budgetLimit', 'totalIncome', 'totalExpense']) &&
+        hasOnlyAllowedFields(['budgetLimit', 'totalIncome', 'totalExpense', 'categoryBudgets']) &&
+        data.budgetLimit is number &&
+        data.budgetLimit > 0 &&
+        data.totalIncome is number &&
+        data.totalIncome >= 0 &&
+        data.totalExpense is number &&
+        data.totalExpense >= 0 &&
+        (!('categoryBudgets' in data) || (data.categoryBudgets is map && data.categoryBudgets.size() <= 50));
+    }
+
+    function isValidTransaction(data) {
+      return hasRequiredFields(['type', 'amount', 'category', 'paymentMode', 'note', 'date', 'createdAt']) &&
+        hasOnlyAllowedFields(['type', 'amount', 'category', 'paymentMode', 'note', 'date', 'createdAt']) &&
+        data.type in ['expense', 'income'] &&
+        data.amount is number &&
+        data.amount > 0 &&
+        data.amount <= 100000000 &&
+        validStringLength(data.category, 1, 50) &&
+        data.paymentMode in ['UPI', 'Cash', 'Card'] &&
+        validStringLength(data.note, 0, 120) &&
+        data.date is timestamp &&
+        data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+      allow delete: if false;
+
+      match /months/{monthKey} {
+        allow read: if isOwner(uid) && isValidMonthKey(monthKey);
+        allow create: if isOwner(uid) && isValidMonthKey(monthKey) && isValidMonth(request.resource.data);
+        allow update: if isOwner(uid) && isValidMonthKey(monthKey) && isValidMonth(request.resource.data);
+        allow delete: if isOwner(uid) && isValidMonthKey(monthKey);
+
+        match /transactions/{txId} {
+          allow read: if isOwner(uid) && isValidMonthKey(monthKey);
+          allow create: if isOwner(uid) && isValidMonthKey(monthKey) && isValidTransaction(request.resource.data);
+          allow update: if isOwner(uid) && isValidMonthKey(monthKey) && isValidTransaction(request.resource.data) && areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwner(uid) && isValidMonthKey(monthKey);
+        }
+      }
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
