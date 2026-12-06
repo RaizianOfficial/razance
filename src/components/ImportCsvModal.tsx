@@ -286,7 +286,7 @@ export function ImportCsvModal({
               type="button"
               disabled={importing}
               onClick={handleConfirmImport}
-              className="w-full min-h-[48px] rounded-[16px] bg-[#0A0A0A] text-white text-sm font-semibold hover:bg-[#262626] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[48px] rounded-[16px] bg-[#9B78FB] text-[#000000] border-[1.5px] border-[#000000] text-sm font-bold hover:bg-[#8B64F7] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
             >
               {importing ? "Importing to Firestore..." : "Confirm & Import"}
             </button>

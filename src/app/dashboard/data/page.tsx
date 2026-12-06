@@ -439,7 +439,7 @@ export default function DataManagementPage() {
                     type="button"
                     disabled={importing}
                     onClick={handleConfirmImport}
-                    className="w-full min-h-[48px] rounded-[16px] bg-[#0A0A0A] text-white text-sm font-semibold hover:bg-[#262626] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
+                    className="w-full min-h-[48px] rounded-[16px] bg-[#9B78FB] text-[#000000] border-[1.5px] border-[#000000] text-sm font-bold hover:bg-[#8B64F7] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
                   >
                     {importing
                       ? "Importing to Firestore..."
@@ -514,7 +514,7 @@ export default function DataManagementPage() {
                   type="button"
                   disabled={exporting}
                   onClick={handleExportCsv}
-                  className="min-h-[46px] rounded-[16px] bg-[#0A0A0A] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#262626] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="min-h-[46px] rounded-[16px] bg-[#9B78FB] text-[#000000] border-[1.5px] border-[#000000] text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-[#8B64F7] transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Export CSV</span>
@@ -524,7 +524,7 @@ export default function DataManagementPage() {
                   type="button"
                   disabled={exporting}
                   onClick={handleExportJson}
-                  className="min-h-[46px] rounded-[16px] border border-[#E5E5E5] bg-white text-[#0A0A0A] text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#F4F4F5] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="min-h-[46px] rounded-[16px] border-[1.5px] border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-bold inline-flex items-center justify-center gap-2 hover:bg-[#FDE6A5] transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   <FileJson className="w-4 h-4" />
                   <span>Export JSON Backup</span>

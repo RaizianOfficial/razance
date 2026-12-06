@@ -322,7 +322,7 @@ export function BudgetsTab({
           type="button"
           disabled={transactions.length === 0}
           onClick={() => exportTransactionsToCsv(monthKey, transactions)}
-          className="min-h-[40px] px-4 rounded-xl bg-[#0A0A0A] text-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-[#262626] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+          className="min-h-[40px] px-4 rounded-[14px] bg-[#9B78FB] text-[#000000] border-[1.5px] border-[#000000] text-xs font-bold inline-flex items-center gap-2 hover:bg-[#8B64F7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export CSV</span>

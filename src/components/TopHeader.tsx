@@ -144,16 +144,16 @@ export function TopHeader({
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FAFAFA]/90 backdrop-blur-md border-b border-[#E5E5E5]">
+    <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#000000]">
       <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
         {/* Left: Brand Mark + RAZANCE + TRACKER pill */}
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark size={28} className="shrink-0" />
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-sm sm:text-base font-extrabold tracking-tight text-[#0A0A0A] truncate">
+            <span className="text-sm sm:text-base font-extrabold tracking-tight text-[#000000] truncate">
               RAZANCE
             </span>
-            <span className="hidden xs:inline-flex sm:inline-flex items-center rounded-md border border-[#E5E5E5] bg-white px-1.5 py-0.5 text-[10px] font-semibold tracking-widest text-[#737373] uppercase">
+            <span className="hidden xs:inline-flex sm:inline-flex items-center rounded-full border border-[#000000] bg-[#FDE6A5] px-2 py-0.5 text-[10px] font-bold tracking-widest text-[#000000] uppercase">
               TRACKER
             </span>
           </div>
@@ -161,12 +161,12 @@ export function TopHeader({
 
         {/* Center: Interactive Month Switcher Pill */}
         <div className="relative" ref={monthPickerRef}>
-          <div className="inline-flex items-center rounded-full bg-white border border-[#E5E5E5] p-0.5 shadow-[0_1px_2px_rgba(10,10,10,0.03)]">
+          <div className="inline-flex items-center rounded-full bg-[#FDE6A5] border-[1.5px] border-[#000000] p-0.5">
             <button
               type="button"
               onClick={() => onChangeMonth(shiftMonthKey(monthKey, -1))}
               aria-label="Previous month"
-              className="w-8 h-8 flex items-center justify-center rounded-full text-[#737373] hover:text-[#0A0A0A] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-[#000000] hover:bg-[#000000]/10 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -178,11 +178,11 @@ export function TopHeader({
               }}
               aria-expanded={monthPickerOpen}
               aria-haspopup="true"
-              className="px-2.5 h-8 inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#0A0A0A] tabular-nums hover:bg-[#F4F4F5] rounded-full transition-colors cursor-pointer"
+              className="px-2.5 h-8 inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#000000] tabular-nums hover:bg-[#000000]/10 rounded-full transition-colors cursor-pointer"
             >
               <span>{formatMonthShort(monthKey)}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[#737373] transition-transform ${
+                className={`w-3.5 h-3.5 text-[#000000] transition-transform ${
                   monthPickerOpen ? "rotate-180" : ""
                 }`}
               />
@@ -191,7 +191,7 @@ export function TopHeader({
               type="button"
               onClick={() => onChangeMonth(shiftMonthKey(monthKey, 1))}
               aria-label="Next month"
-              className="w-8 h-8 flex items-center justify-center rounded-full text-[#737373] hover:text-[#0A0A0A] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-[#000000] hover:bg-[#000000]/10 transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

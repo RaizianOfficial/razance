@@ -28,13 +28,13 @@ export const PAYMENT_MODES: PaymentMode[] = ["UPI", "Cash", "Card"];
 export const DEFAULT_MONTHLY_BUDGET = 25000;
 
 export const MONOCHROME_CHART_COLORS = [
-  "#0A0A0A",
-  "#404040",
+  "#000000",
+  "#9B78FB",
+  "#FDE6A5",
   "#737373",
-  "#A3A3A3",
   "#D4D4D4",
-  "#262626",
-  "#525252",
+  "#404040",
+  "#A3A3A3",
   "#E5E5E5",
 ];
 

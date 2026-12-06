@@ -131,18 +131,18 @@ export function AnalyticsTab({
 
   return (
     <div className="space-y-3">
-      {/* Dark Obsidian Hero Statistic Card (Inspired by reference) */}
-      <section className="bg-[#0A0A0A] text-white rounded-[30px] p-5 sm:p-6 shadow-[0_6px_24px_rgba(10,10,10,0.14)]">
+      {/* Dark Obsidian Hero Statistic Card */}
+      <section className="bg-[#000000] text-[#FFFFFF] rounded-[30px] p-5 sm:p-6 border-[1.5px] border-[#000000]">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#A3A3A3]">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#FDE6A5]">
               Monthly Statistic
             </span>
-            <p className="text-xs text-[#737373] mt-0.5">
+            <p className="text-xs text-[#A3A3A3] mt-0.5">
               {formatMonthFull(monthKey)}
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white tabular-nums">
+          <span className="inline-flex items-center rounded-full bg-[#9B78FB] px-3 py-1 text-[11px] font-bold text-[#000000] tabular-nums">
             {budgetUsedPct}% of budget
           </span>
         </div>
@@ -157,15 +157,9 @@ export function AnalyticsTab({
               data={dailyData}
               margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
             >
-              <defs>
-                <linearGradient id="darkPulseGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#16A34A" stopOpacity={0.38} />
-                  <stop offset="100%" stopColor="#16A34A" stopOpacity={0} />
-                </linearGradient>
-              </defs>
               <XAxis
                 dataKey="day"
-                tick={{ fill: "#737373", fontSize: 10 }}
+                tick={{ fill: "#A3A3A3", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 interval="preserveStartEnd"
@@ -174,9 +168,10 @@ export function AnalyticsTab({
               <Area
                 type="monotone"
                 dataKey="spend"
-                stroke="#16A34A"
-                strokeWidth={2}
-                fill="url(#darkPulseGrad)"
+                stroke="#9B78FB"
+                strokeWidth={2.5}
+                fill="#9B78FB"
+                fillOpacity={0.2}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -221,7 +216,8 @@ export function AnalyticsTab({
               />
               <Bar
                 dataKey="spend"
-                fill="#0A0A0A"
+                fill="#9B78FB"
+                activeBar={{ fill: "#000000" }}
                 radius={[6, 6, 0, 0]}
                 maxBarSize={18}
               />
