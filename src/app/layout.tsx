@@ -78,10 +78,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/logo-svgs/expense-tracker-logo.svg", type: "image/svg+xml" },
-      { url: "/logo-svgs/expense-tracker-logo-preview.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon", sizes: "96x96", type: "image/png" },
     ],
-    apple: [{ url: "/logo-svgs/expense-tracker-logo-preview.png" }],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
 };
 
